@@ -1,8 +1,8 @@
 {
   "id": "vix-gratis-mx",
   "name": "ViX Canales Gratis (MX)",
-  "version": "1.0.0",
-  "apiVersion": 7,
+  "version": "1.0.1",
+  "apiVersion": 6,
   "entry": "plugin.js",
   "icon": "icon.png",
   "description": "Canales en vivo gratuitos (FAST) de ViX disponibles en México (TOP, Noticias y Deportes). No oficial.",
@@ -13,7 +13,6 @@
     "*.vix.com"
   ],
   "capabilities": [
-    "channels",
-    "resolve"
+    "channels"
   ]
 }
