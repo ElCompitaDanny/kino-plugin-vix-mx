@@ -1,22 +1,56 @@
 {
   "id": "vix-gratis-mx",
   "name": "ViX Canales Gratis (MX)",
-  "version": "1.0.4",
-  "description": "Canales en vivo gratuitos (FAST) de ViX disponibles en México (TOP, Noticias y Deportes). No oficial.",
-  "author": "ElCompitaDanny",
+  "version": "1.0.5",
   "apiVersion": 6,
   "entry": "plugin.js",
   "icon": "icon.png",
-  "capabilities": [
-    "home",
-    "search",
-    "resolve",
-    "channels"
-  ],
+  "description": "Canales en vivo gratuitos (FAST) de ViX disponibles en México (TOP, Noticias y Deportes). No oficial.",
+  "author": "ElCompitaDanny",
+  "homepage": "https://github.com/ElCompitaDanny/kino-plugin-vix-mx",
   "hosts": [
     "vix.com",
     "*.vix.com"
   ],
+  "streamHosts": "any",
   "liveStreamHosts": "any",
-  "browser": "pages"
+  "browser": "pages",
+  "capabilities": [
+    "channels",
+    "home",
+    "search",
+    "resolve"
+  ],
+  "categories": [
+    "live"
+  ],
+  "color": "#FF5500",
+  "section": {
+    "label": "ViX Gratis"
+  },
+  "theme": {
+    "accent": "#FF5500",
+    "onAccent": "#FFFFFF",
+    "background": "#0D0907",
+    "surface": "#1A120E",
+    "highlight": "#FF9E44"
+  },
+  "debug": true,
+  "settings": [
+    {
+      "key": "diagSection",
+      "type": "section",
+      "label": "Diagnóstico de señal"
+    },
+    {
+      "key": "lastResult",
+      "type": "status",
+      "label": "Última captura"
+    },
+    {
+      "key": "testForoTv",
+      "type": "action",
+      "label": "Probar señal (Foro TV)"
+    }
+  ]
 }

@@ -1,13 +1,16 @@
+const DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 const DEFAULT_HEADERS = {
-  "User-Agent": "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  "User-Agent": DESKTOP_UA,
   "Referer": "https://www.vix.com/",
-  "Origin": "https://www.vix.com"
+  "Origin": "https://www.vix.com",
+  "Accept-Language": "es-MX,es;q=0.9"
 };
 
 const CATEGORIES = [
-  { id: "top", title: "TOP", country: "MX" },
-  { id: "noticias", title: "Noticias", country: "MX" },
-  { id: "deportes", title: "Deportes", country: "MX" }
+  { id: "top", title: "TOP", country: "MX", genre: "tv" },
+  { id: "noticias", title: "Noticias", country: "MX", genre: "news" },
+  { id: "deportes", title: "Deportes", country: "MX", genre: "sports" }
 ];
 
 const CHANNELS = [
@@ -132,21 +135,40 @@ const CHANNELS = [
   }
 ];
 
+function saveDiag(msg) {
+  try {
+    kino.storage.set("diag", String(msg).slice(0, 240));
+  } catch (_) {}
+}
+
 function buildStreamResult(streamUrl, capturedHeaders) {
   const isDash = /\.mpd(\?|$)/i.test(streamUrl);
+  const headers = {
+    "Referer": "https://www.vix.com/",
+    "Origin": "https://www.vix.com",
+    "User-Agent": (capturedHeaders && (capturedHeaders["User-Agent"] || capturedHeaders["user-agent"])) || DESKTOP_UA
+  };
+  const cookie = capturedHeaders && (capturedHeaders["Cookie"] || capturedHeaders["cookie"]);
+  if (cookie) headers["Cookie"] = cookie;
+
   return {
     url: streamUrl,
     mime: isDash ? "application/dash+xml" : "application/vnd.apple.mpegurl",
-    headers: {
-      "Referer": "https://www.vix.com/",
-      "Origin": "https://www.vix.com",
-      "User-Agent": (capturedHeaders && capturedHeaders["User-Agent"]) || DEFAULT_HEADERS["User-Agent"]
-    }
+    headers
   };
 }
 
 export async function home() {
-  return [];
+  return CATEGORIES.map((cat) => ({
+    id: `vix-${cat.id}`,
+    title: `ViX — ${cat.title}`,
+    items: CHANNELS.filter((ch) => ch.categoryId === cat.id).map((ch) => ({
+      id: ch.id,
+      ref: ch.ref,
+      title: ch.title,
+      kind: "live"
+    }))
+  }));
 }
 
 export async function search(params) {
@@ -194,16 +216,19 @@ export async function liveSearch(params) {
 
 export async function resolve(ref) {
   const pageUrl = String(ref || "").replace("://vix.com/", "://www.vix.com/");
-  kino.log("Resolviendo ViX:", pageUrl);
+  kino.log("Resolviendo ViX (Desktop UA):", pageUrl);
 
-  // 1. Captura directa pasando `match` como STRING (Kino serializa opciones por JSON)
+  // 1. Captura directa con User-Agent de escritorio para evitar el bloqueo móvil de ViX
   try {
     const hit = await kino.browser.capture(pageUrl, {
       match: "\\.(m3u8|mpd)",
-      timeoutMs: 20000
+      userAgent: DESKTOP_UA,
+      headers: DEFAULT_HEADERS,
+      timeoutMs: 22000
     });
     if (hit && hit.url) {
       kino.log("Stream capturado:", hit.url);
+      saveDiag(`OK: ${hit.url}`);
       return buildStreamResult(hit.url, hit.headers);
     }
     kino.log("capture() terminó sin coincidencia .m3u8/.mpd");
@@ -211,32 +236,59 @@ export async function resolve(ref) {
     kino.log("Error en capture():", String(err));
   }
 
-  // 2. Respaldo con navegador oculto interactivo (kino.browser.page)
+  // 2. Navegador oculto interactivo con User-Agent de escritorio
   if (kino.browser && typeof kino.browser.page === "function") {
     let page;
     try {
-      page = await kino.browser.page(pageUrl, { timeoutMs: 22000 });
-      await kino.sleep(5000);
+      page = await kino.browser.page(pageUrl, {
+        userAgent: DESKTOP_UA,
+        headers: DEFAULT_HEADERS,
+        timeoutMs: 25000
+      });
+      await kino.sleep(6000);
       const result = await page.eval(`(() => {
-        const btn = document.querySelector("button[aria-label*='Play'], button[aria-label*='Reproducir'], .vjs-big-play-button");
-        if (btn) btn.click();
+        const buttons = Array.from(document.querySelectorAll("button, [role='button']"));
+        for (const b of buttons) {
+          const txt = ((b.innerText || "") + " " + (b.getAttribute("aria-label") || "")).toLowerCase();
+          if (txt.includes("play") || txt.includes("reproducir") || txt.includes("ver ahora") || txt.includes("aceptar")) {
+            try { b.click(); } catch (_) {}
+          }
+        }
         const v = document.querySelector("video");
         if (v) {
           v.muted = true;
           v.play().catch(() => {});
-          if (v.src && /\\.(m3u8|mpd)/i.test(v.src)) return { url: v.src, title: document.title };
+          if (v.currentSrc && /\\.(m3u8|mpd)/i.test(v.currentSrc)) return { url: v.currentSrc, drm: false };
+          if (v.src && /\\.(m3u8|mpd)/i.test(v.src)) return { url: v.src, drm: false };
         }
         const entries = performance.getEntriesByType("resource").map(e => e.name);
         const media = entries.find(u => /\\.(m3u8|mpd)(\\?|$)/i.test(u));
-        return { url: media || null, title: document.title, count: entries.length };
+        const hasDrm = entries.some(u => /widevine|license|cenc|drm/i.test(u));
+        return {
+          url: media || null,
+          drm: hasDrm,
+          title: document.title,
+          finalUrl: location.href,
+          reqCount: entries.length
+        };
       })()`);
 
       kino.log("Resultado page.eval:", JSON.stringify(result));
       if (result && result.url) {
+        saveDiag(`OK (page): ${result.url}`);
         return buildStreamResult(result.url, null);
       }
+      if (result && result.drm) {
+        saveDiag(`DRM Widevine detectado en ${result.finalUrl}`);
+        throw kino.error("drm_unsupported", "Canal protegido con Widevine DRM en web", {
+          userMessage: "Este canal de ViX usa protección DRM en web y no puede reproducirse aquí."
+        });
+      }
+      saveDiag(`Sin stream (${result?.reqCount ?? 0} reqs) en ${result?.finalUrl || pageUrl}`);
     } catch (err) {
+      if (err && err.code === "drm_unsupported") throw err;
       kino.log("Error en page():", String(err));
+      saveDiag(`Error page(): ${String(err)}`);
     } finally {
       if (page && typeof page.close === "function") {
         await page.close();
@@ -245,6 +297,24 @@ export async function resolve(ref) {
   }
 
   throw kino.error("not_found", "No se pudo extraer flujo HLS/DASH de ViX", {
-    userMessage: "No se pudo obtener el stream de ViX (revisa los registros del plugin)."
+    userMessage: "ViX no entregó un stream reproducible (puede requerir DRM o bloqueo regional)."
   });
+}
+
+export async function settingsStatus() {
+  const last = kino.storage.get("diag");
+  return {
+    lastResult: last || "Aún no se ha probado ningún canal"
+  };
+}
+
+export async function settingsAction(key) {
+  if (key === "testForoTv") {
+    try {
+      const stream = await resolve("https://www.vix.com/es-es/canales/noticias/channel-callsign-ForoTV-LATAM");
+      return { message: `Señal detectada: ${stream.url.slice(0, 90)}...` };
+    } catch (err) {
+      return { message: kino.storage.get("diag") || String(err) };
+    }
+  }
 }
