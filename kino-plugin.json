@@ -1,21 +1,22 @@
 {
-  "id": "vix-gratis-mx",
+  "id": "com.elcompitadanny.vix-gratis",
   "name": "ViX Canales Gratis (MX)",
   "version": "1.0.2",
+  "description": "Canales gratuitos en vivo de ViX México (Entretenimiento, Novelas, Noticias, Deportes, Cine y Comedia).",
+  "author": "ElCompitaDanny",
   "apiVersion": 6,
   "entry": "plugin.js",
-  "icon": "icon.png",
-  "description": "Canales en vivo gratuitos (FAST) de ViX disponibles en México (TOP, Noticias y Deportes). No oficial.",
-  "author": "ElCompitaDanny",
-  "browser": "pages",
-  "liveStreamHosts": "any",
-  "hosts": [
-    "vix.com",
-    "*.vix.com"
-  ],
   "capabilities": [
     "home",
+    "search",
     "resolve",
     "channels"
-  ]
+  ],
+  "hosts": [
+    "vix.com",
+    "www.vix.com",
+    "images.vix.com"
+  ],
+  "liveStreamHosts": "any",
+  "browser": "pages"
 }
