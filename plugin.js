@@ -18,57 +18,49 @@ const CHANNELS = [
     id: "top-Noticias-Univision-24-7",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Noticias-Univision-24-7",
     title: "Noticias Univision 24/7",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Z005",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Z005",
     title: "Canal ViX Z005",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Zona_TUDN_MX",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Zona_TUDN_MX",
     title: "Zona TUDN MX",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Z159",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Z159",
     title: "Canal ViX Z159",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Z033",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Z033",
     title: "Canal ViX Z033",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Amores_que_Fuimos",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Amores_que_Fuimos",
     title: "Amores que Fuimos",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Z050",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Z050",
     title: "Canal ViX Z050",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
   {
     id: "top-Z071",
     ref: "https://vix.com/es-es/canales/top/channel-callsign-Z071",
     title: "Canal ViX Z071",
-    category: "top",
-    resolve: true
+    categoryId: "top"
   },
 
   // --- CATEGORÍA: NOTICIAS ---
@@ -76,43 +68,37 @@ const CHANNELS = [
     id: "noticias-ForoTV-LATAM",
     ref: "https://vix.com/es-es/canales/noticias/channel-callsign-ForoTV-LATAM",
     title: "Foro TV",
-    category: "noticias",
-    resolve: true
+    categoryId: "noticias"
   },
   {
     id: "noticias-N_Plus_MEX",
     ref: "https://vix.com/es-es/canales/noticias/channel-callsign-N_Plus_MEX",
     title: "N+ México",
-    category: "noticias",
-    resolve: true
+    categoryId: "noticias"
   },
   {
     id: "noticias-N_Plus_Guadalajara",
     ref: "https://vix.com/es-es/canales/noticias/channel-callsign-N_Plus_Guadalajara",
     title: "N+ Guadalajara",
-    category: "noticias",
-    resolve: true
+    categoryId: "noticias"
   },
   {
     id: "noticias-Noticias_Monterrey",
     ref: "https://vix.com/es-es/canales/noticias/channel-callsign-Noticias_Monterrey",
     title: "Noticias Monterrey",
-    category: "noticias",
-    resolve: true
+    categoryId: "noticias"
   },
   {
     id: "noticias-Noticias-Univision-24-7",
     ref: "https://vix.com/es-es/canales/noticias/channel-callsign-Noticias-Univision-24-7",
     title: "Noticias Univision 24/7",
-    category: "noticias",
-    resolve: true
+    categoryId: "noticias"
   },
   {
     id: "noticias-NMAS_MEDIA_TIM",
     ref: "https://vix.com/es-es/canales/noticias/channel-callsign-NMAS_MEDIA_TIM",
     title: "N+ Media",
-    category: "noticias",
-    resolve: true
+    categoryId: "noticias"
   },
 
   // --- CATEGORÍA: DEPORTES ---
@@ -120,38 +106,37 @@ const CHANNELS = [
     id: "deportes-Zona_TUDN_MX",
     ref: "https://vix.com/es-es/canales/deportes/channel-callsign-Zona_TUDN_MX",
     title: "Zona TUDN MX",
-    category: "deportes",
-    resolve: true
+    categoryId: "deportes"
   },
   {
     id: "deportes-Top_BARCA_Spanish",
     ref: "https://vix.com/es-es/canales/deportes/channel-callsign-Top_BARCA_Spanish",
     title: "Top Barça",
-    category: "deportes",
-    resolve: true
+    categoryId: "deportes"
   },
   {
     id: "deportes-Z180",
     ref: "https://vix.com/es-es/canales/deportes/channel-callsign-Z180",
     title: "Canal ViX Z180",
-    category: "deportes",
-    resolve: true
+    categoryId: "deportes"
   },
   {
     id: "deportes-RedBullTV",
     ref: "https://vix.com/es-es/canales/deportes/channel-callsign-RedBullTV",
     title: "Red Bull TV",
-    category: "deportes",
-    resolve: true
+    categoryId: "deportes"
   },
   {
     id: "deportes-El_Ritmo_del_Jaripeo",
     ref: "https://vix.com/es-es/canales/deportes/channel-callsign-El_Ritmo_del_Jaripeo",
     title: "El Ritmo del Jaripeo",
-    category: "deportes",
-    resolve: true
+    categoryId: "deportes"
   }
 ];
+
+export async function home() {
+  return [];
+}
 
 export async function liveCategories() {
   return CATEGORIES;
@@ -161,7 +146,7 @@ export async function liveChannels(params) {
   const categoryId = typeof params === "string" ? params : params?.categoryId;
   const items = !categoryId
     ? CHANNELS
-    : CHANNELS.filter((ch) => ch.category === categoryId);
+    : CHANNELS.filter((ch) => ch.categoryId === categoryId);
   return { items };
 }
 
