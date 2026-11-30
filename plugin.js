@@ -165,6 +165,14 @@ export async function home() {
   }));
 }
 
+export async function section() {
+  return home();
+}
+
+export async function action() {
+  return {};
+}
+
 export async function search(params) {
   const raw = typeof params === "string" ? params : (params?.query ?? params?.q ?? "");
   const q = String(raw).toLowerCase().trim();
