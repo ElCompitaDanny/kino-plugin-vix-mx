@@ -135,12 +135,6 @@ const CHANNELS = [
   }
 ];
 
-function saveDiag(msg) {
-  try {
-    kino.storage.set("diag", String(msg).slice(0, 240));
-  } catch (_) {}
-}
-
 function buildStreamResult(streamUrl, capturedHeaders) {
   const isDash = /\.mpd(\?|$)/i.test(streamUrl);
   const headers = {
@@ -228,7 +222,6 @@ export async function resolve(ref) {
     });
     if (hit && hit.url) {
       kino.log("Stream capturado:", hit.url);
-      saveDiag(`OK: ${hit.url}`);
       return buildStreamResult(hit.url, hit.headers);
     }
     kino.log("capture() terminó sin coincidencia .m3u8/.mpd");
@@ -275,20 +268,16 @@ export async function resolve(ref) {
 
       kino.log("Resultado page.eval:", JSON.stringify(result));
       if (result && result.url) {
-        saveDiag(`OK (page): ${result.url}`);
         return buildStreamResult(result.url, null);
       }
       if (result && result.drm) {
-        saveDiag(`DRM Widevine detectado en ${result.finalUrl}`);
         throw kino.error("drm_unsupported", "Canal protegido con Widevine DRM en web", {
           userMessage: "Este canal de ViX usa protección DRM en web y no puede reproducirse aquí."
         });
       }
-      saveDiag(`Sin stream (${result?.reqCount ?? 0} reqs) en ${result?.finalUrl || pageUrl}`);
     } catch (err) {
       if (err && err.code === "drm_unsupported") throw err;
       kino.log("Error en page():", String(err));
-      saveDiag(`Error page(): ${String(err)}`);
     } finally {
       if (page && typeof page.close === "function") {
         await page.close();
@@ -299,22 +288,4 @@ export async function resolve(ref) {
   throw kino.error("not_found", "No se pudo extraer flujo HLS/DASH de ViX", {
     userMessage: "ViX no entregó un stream reproducible (puede requerir DRM o bloqueo regional)."
   });
-}
-
-export async function settingsStatus() {
-  const last = kino.storage.get("diag");
-  return {
-    lastResult: last || "Aún no se ha probado ningún canal"
-  };
-}
-
-export async function settingsAction(key) {
-  if (key === "testForoTv") {
-    try {
-      const stream = await resolve("https://www.vix.com/es-es/canales/noticias/channel-callsign-ForoTV-LATAM");
-      return { message: `Señal detectada: ${stream.url.slice(0, 90)}...` };
-    } catch (err) {
-      return { message: kino.storage.get("diag") || String(err) };
-    }
-  }
 }

@@ -1,7 +1,7 @@
 {
   "id": "vix-gratis-mx",
   "name": "ViX Canales Gratis (MX)",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "apiVersion": 6,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -35,22 +35,5 @@
     "surface": "#1A120E",
     "highlight": "#FF9E44"
   },
-  "debug": true,
-  "settings": [
-    {
-      "key": "diagSection",
-      "type": "section",
-      "label": "Diagnóstico de señal"
-    },
-    {
-      "key": "lastResult",
-      "type": "status",
-      "label": "Última captura"
-    },
-    {
-      "key": "testForoTv",
-      "type": "action",
-      "label": "Probar señal (Foro TV)"
-    }
-  ]
+  "debug": true
 }
