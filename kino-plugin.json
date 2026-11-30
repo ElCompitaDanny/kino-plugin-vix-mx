@@ -1,7 +1,7 @@
 {
   "id": "vix-gratis-mx",
   "name": "ViX Canales Gratis (MX)",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "apiVersion": 6,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -25,9 +25,6 @@
     "live"
   ],
   "color": "#FF5500",
-  "section": {
-    "label": "ViX Gratis"
-  },
   "theme": {
     "accent": "#FF5500",
     "onAccent": "#FFFFFF",
