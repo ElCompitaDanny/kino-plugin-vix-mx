@@ -1,13 +1,21 @@
 {
   "id": "vix-gratis-mx",
-  "name": "ViX Canales Gratis (MX)",
-  "version": "1.0.8",
+  "name": "ViX Gratis (MX)",
+  "version": "1.2.0",
+  "description": "Canales en vivo, películas, series y novelas gratis (AVOD/FAST) de ViX en México. No oficial.",
+  "author": "ElCompitaDanny",
+  "homepage": "https://github.com/ElCompitaDanny/kino-plugin-vix-mx",
   "apiVersion": 6,
   "entry": "plugin.js",
   "icon": "icon.png",
-  "description": "Canales en vivo gratuitos (FAST) de ViX disponibles en México (TOP, Noticias y Deportes). No oficial.",
-  "author": "ElCompitaDanny",
-  "homepage": "https://github.com/ElCompitaDanny/kino-plugin-vix-mx",
+  "capabilities": [
+    "home",
+    "search",
+    "browse",
+    "episodes",
+    "resolve",
+    "channels"
+  ],
   "hosts": [
     "vix.com",
     "*.vix.com"
@@ -15,22 +23,5 @@
   "streamHosts": "any",
   "liveStreamHosts": "any",
   "browser": "pages",
-  "capabilities": [
-    "channels",
-    "home",
-    "search",
-    "resolve"
-  ],
-  "categories": [
-    "live"
-  ],
-  "color": "#FF5500",
-  "theme": {
-    "accent": "#FF5500",
-    "onAccent": "#FFFFFF",
-    "background": "#0D0907",
-    "surface": "#1A120E",
-    "highlight": "#FF9E44"
-  },
   "debug": true
 }
